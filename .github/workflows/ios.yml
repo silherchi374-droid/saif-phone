@@ -1,0 +1,74 @@
+# SaifPhone iOS CI — builds an UNSIGNED .ipa on a cloud Mac.
+name: iOS (SaifPhone)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-app:
+    name: Build unsigned IPA
+    runs-on: macos-15
+    defaults:
+      run:
+        working-directory: SaifPhone
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Show Xcode version
+        run: xcodebuild -version
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate Xcode project
+        run: xcodegen generate
+      - name: Build (generic iOS device, unsigned)
+        run: |
+          xcodebuild -project SaifPhone.xcodeproj \
+            -scheme SaifPhone \
+            -configuration Debug \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+      - name: Run unit tests (simulator)
+        run: |
+          xcodebuild test -project SaifPhone.xcodeproj \
+            -scheme SaifPhone \
+            -configuration Debug \
+            -destination 'platform=iOS Simulator,name=iPhone 16,OS=latest' \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO
+      - name: Package unsigned IPA
+        run: |
+          APP_PATH="$(find build/DerivedData/Build/Products/Debug-iphoneos -maxdepth 1 -name '*.app' | head -n 1)"
+          test -n "$APP_PATH" || { echo "ERROR: no .app found"; exit 1; }
+          rm -rf Payload SaifPhone-unsigned.ipa
+          mkdir Payload
+          cp -R "$APP_PATH" Payload/
+          zip -r SaifPhone-unsigned.ipa Payload
+          ls -lh SaifPhone-unsigned.ipa
+      - name: Upload unsigned IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: SaifPhone-unsigned-ipa
+          path: SaifPhone/SaifPhone-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 30
+      - name: Publish IPA to release (direct download for eSign)
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "build-${{ github.run_number }}" SaifPhone-unsigned.ipa \
+            --title "SaifPhone build ${{ github.run_number }}" \
+            --notes "Unsigned IPA. Install with eSign (free Apple ID, re-sign every 7 days)." \
+            || gh release upload "build-${{ github.run_number }}" SaifPhone-unsigned.ipa --clobber
