@@ -1,0 +1,63 @@
+# SaifPhone — XcodeGen project.
+# Generated in CI with `xcodegen generate` (brew install xcodegen).
+# No Mac is needed to edit this file; the generated .xcodeproj is NOT
+# committed (CI regenerates it every run).
+name: SaifPhone
+options:
+  bundleIdPrefix: com.saif
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+  groupSortPosition: top
+packages:
+  PJSIP:
+    url: https://github.com/pjsip/pjproject
+    version: 2.18.0
+targets:
+  SaifPhone:
+    type: application
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources:
+      - path: SaifPhone
+    dependencies:
+      - package: PJSIP
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.saif.sipphone
+        PRODUCT_NAME: SaifPhone
+        SWIFT_VERSION: "5.0"
+        SWIFT_OBJC_BRIDGING_HEADER: SaifPhone/SaifPhone-Bridging-Header.h
+        CLANG_CXX_LANGUAGE_STANDARD: "gnu++17"
+        TARGETED_DEVICE_FAMILY: "1"
+        SUPPORTS_MACCATALYST: "NO"
+        # Unsigned build: Saif signs the .ipa himself in eSign with his
+        # free Apple ID. No team, no certificate, no credentials in CI.
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGN_IDENTITY: ""
+        CODE_SIGNING_ALLOWED: "NO"
+        CODE_SIGNING_REQUIRED: "NO"
+        DEVELOPMENT_TEAM: ""
+      debug:
+        SWIFT_OPTIMIZATION_LEVEL: "-Onone"
+      release:
+        SWIFT_OPTIMIZATION_LEVEL: "-O"
+    info:
+      path: SaifPhone/Info.plist
+  SaifPhoneTests:
+    type: bundle.unit-test
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources:
+      - path: SaifPhoneTests
+    dependencies:
+      - target: SaifPhone
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.saif.sipphone.tests
+        SWIFT_VERSION: "5.0"
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGN_IDENTITY: ""
+        CODE_SIGNING_ALLOWED: "NO"
+        CODE_SIGNING_REQUIRED: "NO"
+        DEVELOPMENT_TEAM: ""
