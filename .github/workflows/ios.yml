@@ -41,12 +41,26 @@ jobs:
             build
       - name: Run unit tests (simulator)
         run: |
-          xcodebuild test -project SaifPhone.xcodeproj \
-            -scheme SaifPhone \
-            -configuration Debug \
-            -destination 'platform=iOS Simulator,name=iPhone 16,OS=latest' \
-            -derivedDataPath build/DerivedData \
-            CODE_SIGNING_ALLOWED=NO
+          xcrun simctl list runtimes available || true
+          xcrun simctl list devices available || true
+          UDID="$(xcrun simctl list devices available | grep -E 'iPhone' | grep -Eo '[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}' | head -n 1 || true)"
+          if [ -n "$UDID" ]; then
+            echo "Using iPhone simulator UDID: $UDID"
+            xcodebuild test -project SaifPhone.xcodeproj \
+              -scheme SaifPhone \
+              -configuration Debug \
+              -destination "platform=iOS Simulator,id=$UDID" \
+              -derivedDataPath build/DerivedData \
+              CODE_SIGNING_ALLOWED=NO
+          else
+            echo "No simulator runtime was available so tests were compiled but not executed."
+            xcodebuild build-for-testing -project SaifPhone.xcodeproj \
+              -scheme SaifPhone \
+              -configuration Debug \
+              -destination 'generic/platform=iOS Simulator' \
+              -derivedDataPath build/DerivedData \
+              CODE_SIGNING_ALLOWED=NO
+          fi
       - name: Package unsigned IPA
         run: |
           APP_PATH="$(find build/DerivedData/Build/Products/Debug-iphoneos -maxdepth 1 -name '*.app' | head -n 1)"
