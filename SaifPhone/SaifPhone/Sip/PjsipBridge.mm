@@ -163,7 +163,7 @@ void SaifAccount::onInstantMessage(OnInstantMessageParam &prm) {
                 // into the codec) preferred; G.711 PCMA/PCMU next because
                 // the Infinix gateway speaks G.711 — negotiation falls
                 // back to it automatically. Everything else off.
-                CodecInfoVector codecs = impl->endpoint.codecEnum2();
+                CodecInfoVector2 codecs = impl->endpoint.codecEnum2();
                 for (auto &codec : codecs) {
                     std::string id = codec.codecId;
                     pj_uint8_t priority = 0;
