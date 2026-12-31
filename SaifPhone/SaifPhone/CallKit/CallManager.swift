@@ -24,8 +24,9 @@ final class CallManager: NSObject, ObservableObject {
     var onDTMF: ((UUID, String) -> Void)?
 
     override init() {
+        // localizedName is get-only in the current SDK; iOS takes the
+        // provider name from the app bundle automatically.
         let config = CXProviderConfiguration()
-        config.localizedName = "SaifPhone"
         config.supportsVideo = false
         config.maximumCallGroups = 1
         config.maximumCallsPerCallGroup = 1
