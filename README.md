@@ -3,9 +3,10 @@
 Native iOS app for Saif's calling setup. The Infinix Android gateway is the
 SIP registrar (port 5062, extension 101); this app is the iPhone client.
 
-**Phase 1 status (2026-11-28): design + compilable skeleton.** The app
-compiles in CI and produces an **unsigned .ipa**. The SIP engine is a stub
-(simulated registration/calls) — the real PJSIP engine is Phase 2.
+**Status (2026-12-31): real PJSIP engine integrated.** CI builds an
+**unsigned .ipa**; auto gateway discovery, weak-internet audio settings,
+Arabic UI. Incoming calls ring only while the app is open or freshly
+backgrounded (no PushKit without a paid Apple account).
 See [DESIGN.md](DESIGN.md) for the architecture, the stack choice, and the
 honest limits (no push notifications without a paid Apple account; incoming
 calls ring only while the app is open, same as Linphone today).
